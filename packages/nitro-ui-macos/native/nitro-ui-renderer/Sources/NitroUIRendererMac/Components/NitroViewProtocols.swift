@@ -210,6 +210,12 @@ enum NitroViewGeometry {
     for child in chain.dropLast().reversed() {
       let (bounds, origin, transform) = activeGeometry(of: child)
       var relative = CGPoint(x: point.x - origin.x, y: point.y - origin.y)
+      // `frame.origin` is the corner nearest the parent's y origin: the top in a flipped parent, the
++     // bottom in an unflipped one (such as `NSTabView`). When the child runs the other way, measure
++     // y from its other edge, as `NSView.convert(_:from:)` does.
+      if let parent = child.superview, parent.isFlipped != child.isFlipped {
++        relative.y = bounds.height - relative.y
++     }
       if !CATransform3DIsIdentity(transform) {
         guard let inverse = invertAffine(affineTransform(from: transform)) else {
           return nil
